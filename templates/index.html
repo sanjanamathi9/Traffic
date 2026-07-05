@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Volume Prediction</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: url('static/traffic.jpg') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: -1;
+        }
+
+        .container {
+            background: rgba(15, 15, 15, 0.95);
+            padding: 50px;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            width: 95%;
+            max-width: 700px;
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-size: 38px;
+            margin-bottom: 40px;
+            color: #ffcc00;
+            text-align: center;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        label {
+            font-size: 22px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            color: #ffffff;
+        }
+
+        .symbol {
+            font-size: 32px;
+            margin-right: 15px;
+            filter: brightness(0) invert(1); 
+            display: inline-block;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            font-size: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            box-sizing: border-box;
+        }
+
+        /* --- THE FIX FOR SMALL CALENDAR & ARROWS --- */
+
+        /* 1. Scale the Calendar Icon inside the Date/Time inputs */
+        input::-webkit-calendar-picker-indicator {
+            width: 45px;  /* Huge icon size */
+            height: 45px;
+            filter: invert(1); /* Keep it white */
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        /* 2. Scale the Up/Down arrows inside Number inputs */
+        input::-webkit-inner-spin-button, 
+        input::-webkit-outer-spin-button {
+            height: 50px; /* Makes the arrow area much taller */
+            width: 40px;  /* Makes the arrow area wider */
+            opacity: 1;   /* Ensure they are always visible */
+            cursor: pointer;
+        }
+
+        /* 3. Increase font size specifically for the Calendar's internal text */
+        input::-webkit-datetime-edit {
+            font-size: 22px;
+            padding: 5px;
+        }
+
+        input:focus {
+            border-color: #ffcc00;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+        }
+
+        select option {
+            background: #111;
+            color: white;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 22px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ff7e5f, #feb47b);
+            color: white;
+            font-size: 26px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 126, 95, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🚦 Traffic Prediction 🚗</h1>
+        <form action="/predict" method="post">
+            <div class="form-group">
+                <label><span class="symbol">📅</span> Select Date:</label>
+                <input type="date" name="date" required>
+            </div>
+            <div class="form-group">
+                <label><span class="symbol">⏰</span> Select Time:</label>
+                <input type="time" name="time" required>
+            </div>
+            <div class="form-group">
+                <label><span class="symbol">🌡</span> Temperature (°C):</label>
+                <input type="number" name="temp" step="0.1" required>
+            </div>
+            <div class="form-group">
+                <label><span class="symbol">🌧</span> Rain (mm):</label>
+                <input type="number" name="rain" step="0.1" required>
+            </div>
+            <div class="form-group">
+                <label><span class="symbol">❄</span> Snow (mm):</label>
+                <input type="number" name="snow" step="0.1" required>
+            </div>
+            <div class="form-group">
+                <label><span class="symbol">🎉</span> Holiday:</label>
+                <select name="holiday">
+                    <option value="None">None</option>
+                    <option value="Columbus Day">Columbus Day</option>
+                    <option value="Veterans Day">Veterans Day</option>
+                    <option value="Thanksgiving Day">Thanksgiving Day</option>
+                    <option value="Christmas Day">Christmas Day</option>
+                    <option value="New Year's Day">New Year's Day</option>
+                    <option value="Washington's Birthday">Washington's Birthday</option>
+                    <option value="Memorial Day">Memorial Day</option>
+                    <option value="Independence Day">Independence Day</option>
+                    <option value="State Fair">State Fair</option>
+                    <option value="Labor Day">Labor Day</option>
+                    <option value="Martin Luther King Jr Day">Martin Luther King Jr. Day</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label><span class="symbol">🌤</span> Weather:</label>
+                <select name="weather">
+                    <option value="Clouds">Clouds</option>
+                    <option value="Clear">Clear</option>
+                    <option value="Rain">Rain</option>
+                    <option value="Drizzle">Drizzle</option>
+                    <option value="Mist">Mist</option>
+                    <option value="Haze">Haze</option>
+                    <option value="Fog">Fog</option>
+                    <option value="Thunderstorm">Thunderstorm</option>
+                    <option value="Snow">Snow</option>
+                    <option value="Squall">Squall</option>
+                    <option value="Smoke">Smoke</option>
+                </select>
+            </div>
+            <button type="submit">🚀 Predict Now</button>
+        </form>
+    </div>
+</body>
+
+</html>
